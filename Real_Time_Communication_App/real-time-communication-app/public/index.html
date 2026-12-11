@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A real-time collaboration app with video calls, chat, file sharing and a collaborative whiteboard." />
+  <title>ConnectRoom — Real-Time Communication</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authScreen" class="auth-layout">
+    <section class="brand-panel">
+      <div class="brand-mark">C</div>
+      <p class="eyebrow">CODEALPHA · TASK 04</p>
+      <h1>Better conversations.<br><span>Closer collaboration.</span></h1>
+      <p class="brand-copy">Meet face-to-face, share ideas and work together from anywhere.</p>
+      <div class="feature-pills"><span>● HD video</span><span>● Live chat</span><span>● Shared canvas</span></div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <p class="eyebrow dark">WELCOME TO CONNECTROOM</p>
+        <h2 id="authTitle">Sign in to continue</h2>
+        <p class="muted" id="authSubtitle">Enter your account details to join a room.</p>
+        <form id="authForm">
+          <label for="username">Username</label><input id="username" autocomplete="username" minlength="3" maxlength="20" required placeholder="e.g. harshada_17" />
+          <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters" />
+          <button class="primary-btn full" id="authSubmit" type="submit">Sign in</button>
+        </form>
+        <p class="switch-auth"><span id="switchText">New to ConnectRoom?</span> <button id="switchAuth" class="text-btn" type="button">Create account</button></p>
+        <p class="form-message" id="authMessage"></p>
+      </div>
+    </section>
+  </main>
+
+  <main id="lobbyScreen" class="lobby-layout hidden">
+    <header class="topbar"><a class="brand" href="#"><span class="brand-mark small">C</span> ConnectRoom</a><div class="user-area"><span class="online-dot"></span><span id="welcomeUser"></span><button id="logoutBtn" class="outline-btn">Sign out</button></div></header>
+    <section class="lobby-content">
+      <p class="eyebrow dark">YOUR WORKSPACE</p><h1>Bring everyone<br><span>into the room.</span></h1>
+      <p class="muted intro">Start a new meeting or enter a room code shared by your team.</p>
+      <div class="lobby-card"><div class="card-icon">＋</div><h2>Start a new room</h2><p>Create a room code and invite others to join.</p><button id="createRoomBtn" class="primary-btn full">Create room</button></div>
+      <div class="join-card"><div><h3>Join an existing room</h3><p class="muted">Enter the room code from your host.</p></div><form id="joinForm"><input id="roomCode" placeholder="Enter room code" maxlength="24" required /><button class="dark-btn" type="submit">Join room <span>→</span></button></form></div>
+      <p class="security-note">Your room conversations and shared files are encrypted in the browser using a room passphrase.</p>
+    </section>
+  </main>
+
+  <main id="meetingScreen" class="meeting-layout hidden">
+    <header class="meeting-header"><a class="brand" href="#"><span class="brand-mark small">C</span> ConnectRoom</a><div class="room-info"><span class="live-dot"></span> LIVE MEETING <span class="room-code-label">ROOM <b id="activeRoomCode"></b></span></div><div class="meeting-user"><span id="meetingUsername"></span><button id="leaveRoomBtn" class="leave-btn">Leave room</button></div></header>
+    <div class="meeting-main">
+      <section class="call-column">
+        <div class="section-heading"><div><p class="eyebrow dark">LIVE SESSION</p><h2>Meeting room</h2></div><span class="participant-count" id="participantCount">1 participant</span></div>
+        <div id="videoGrid" class="video-grid"><div class="video-tile local-tile"><video id="localVideo" autoplay muted playsinline></video><span class="video-name">You</span></div></div>
+        <div class="call-controls"><button id="micBtn" class="control-btn active" title="Mute microphone">🎙<span>Mute</span></button><button id="cameraBtn" class="control-btn active" title="Turn camera off">▣<span>Camera</span></button><button id="screenBtn" class="control-btn" title="Share screen">▤<span>Share screen</span></button><button id="copyInviteBtn" class="control-btn" title="Copy room code">⌁<span>Copy invite</span></button></div>
+        <div class="collab-grid">
+          <section class="panel chat-panel"><div class="panel-heading"><div><p class="eyebrow dark">MESSAGES</p><h3>Room chat</h3></div><span class="tiny-status">LIVE</span></div><div id="chatMessages" class="chat-messages"><div class="empty-state">Messages shared in this room will appear here.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1500" placeholder="Write a message…" autocomplete="off" /><button aria-label="Send message" type="submit">↑</button></form></section>
+          <section class="panel files-panel"><div class="panel-heading"><div><p class="eyebrow dark">COLLABORATE</p><h3>File sharing</h3></div><span class="file-icon">↥</span></div><label class="upload-area" for="fileInput"><span class="upload-symbol">＋</span><b>Share a file</b><small>Click to browse · Up to 5 MB</small></label><input id="fileInput" type="file" hidden /><div id="fileList" class="file-list"><p class="empty-state">Shared files will appear here.</p></div></section>
+        </div>
+      </section>
+      <aside class="side-column"><section class="panel participants-panel"><div class="panel-heading"><div><p class="eyebrow dark">IN THIS ROOM</p><h3>Participants</h3></div><span class="participant-count" id="sideParticipantCount">1</span></div><div id="participantList" class="participant-list"></div></section>
+        <section class="panel whiteboard-panel"><div class="panel-heading"><div><p class="eyebrow dark">IDEA SPACE</p><h3>Whiteboard</h3></div><button id="clearBoardBtn" class="clear-btn">Clear</button></div><div class="board-tools"><label>Color <input id="penColor" type="color" value="#6558e8" /></label><label>Size <input id="penSize" type="range" min="1" max="12" value="3" /></label></div><canvas id="whiteboard" width="600" height="430" aria-label="Collaborative whiteboard"></canvas><p class="board-hint">Draw or write. Everyone in the room sees your strokes.</p></section>
+      </aside>
+    </div>
+    <footer class="meeting-footer">ConnectRoom · Real-time communication and collaboration <span>CodeAlpha Full Stack Development</span></footer>
+  </main>
+  <script src="/socket.io/socket.io.js"></script><script src="app.js"></script>
+</body>
+</html>
